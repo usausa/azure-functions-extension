@@ -240,6 +240,7 @@ internal static class FunctionSourceBuilder
             builder.AppendLine("try");
             builder.BeginScope();
             builder.AppendLine("await pipeline(ctx);");
+            builder.AppendLine($"return ctx.Result as {IActionResultType} ?? throw new {InvalidOperationExceptionType}(\"The result is not an IActionResult.\");");
             builder.EndScope();
             builder.AppendLine($"catch ({ApiExceptionType} ex)");
             builder.BeginScope();
@@ -250,8 +251,6 @@ internal static class FunctionSourceBuilder
             builder.AppendLine($"{LogErrorMethod}({GetLoggerMethod}(context, context.FunctionDefinition.Name), ex, ex.Message);");
             builder.AppendLine($"return new {StatusCodeResultType}(500);");
             builder.EndScope();
-            builder.NewLine();
-            builder.AppendLine($"return ({IActionResultType})ctx.Result!;");
         }
         else
         {
